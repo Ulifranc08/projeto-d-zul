@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Coleções - D'Azul Edineia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="colecoes.css">
+</head>
+
+<body>
+
+    <header class="header-topo">
+        <a href="index.html" class="btn-voltar" title="Voltar ao início" aria-label="Voltar ao início">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+        </a>
+        <h1 class="titulo-header">Gestão de Coleções – D'Azul Edineia</h1>
+    </header>
+
+    <main class="container-principal">
+
+        <!-- ABAS DE NAVEGAÇÃO -->
+        <nav class="abas-navegacao" aria-label="Seções de coleções">
+            <button type="button" class="btn-aba ativa" id="aba-atual" onclick="window.mudarAba('atual')">
+                <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Coleção Atual
+            </button>
+            <button type="button" class="btn-aba" id="aba-pedidos" onclick="window.mudarAba('pedidos')">
+                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Pedidos do Cliente
+            </button>
+            <button type="button" class="btn-aba" id="aba-historico" onclick="window.mudarAba('historico')">
+                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Histórico / Coleção Anterior
+            </button>
+        </nav>
+
+        <!-- ABA 1: COLEÇÃO ATUAL -->
+        <section id="visao-colecao-atual" aria-label="Coleção atual">
+
+            <!-- CARD DE COLEÇÃO ATIVA -->
+            <div class="card-colecao-info" id="card-colecao-ativa">
+                <div class="info-esq">
+                    <span class="badge-status-colecao" id="badge-estado">EM ABERTO</span>
+                    <h2 id="nome-colecao-ativa">Coleção Outono 2026</h2>
+                    <p class="data-limite">
+                        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Pedidos até:
+                        <strong id="data-limite-texto">20/09/2026</strong>
+                    </p>
+                </div>
+                <div class="info-dir">
+                    <button type="button" class="btn-editar-col" onclick="window.abrirModalColecao(true)">
+                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Editar
+                    </button>
+                    <button type="button" class="btn-encerrar" onclick="window.encerrarColecao()">
+                        <i class="fa-solid fa-box-archive" aria-hidden="true"></i> Encerrar Coleção
+                    </button>
+                </div>
+            </div>
+
+            <!-- CARD ESTADO VAZIO (SEM COLEÇÃO ATIVA) -->
+            <div class="card-colecao-info sem-colecao" id="card-sem-colecao" style="display: none;">
+                <div class="estado-vazio-colecao">
+                    <i class="fa-solid fa-box-open icone-vazio-colecao" aria-hidden="true"></i>
+                    <h2>Nenhuma coleção ativa no momento</h2>
+                    <p>Abra uma nova coleção para iniciar o recebimento de encomendas.</p>
+                    <button type="button" class="btn-nova-col" onclick="window.abrirModalColecao(false)">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i> Abrir Nova Coleção
+                    </button>
+                </div>
+            </div>
+
+            <!-- PAINEL DE MÉTRICAS -->
+            <div class="grid-metricas">
+                <div class="card-metrica">
+                    <div class="icone-metrica verde-suave"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <span>Total Encomendado</span>
+                        <strong id="metrica-total-encomendado">R$ 0,00</strong>
+                    </div>
+                </div>
+
+                <div class="card-metrica">
+                    <div class="icone-metrica azul-suave"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <span>Total Pago (Entradas)</span>
+                        <strong id="metrica-total-pago" class="texto-azul">R$ 0,00</strong>
+                    </div>
+                </div>
+
+                <div class="card-metrica">
+                    <div class="icone-metrica vermelho-suave"><i class="fa-solid fa-hand-holding-dollar"
+                            aria-hidden="true"></i></div>
+                    <div>
+                        <span>Falta Receber</span>
+                        <strong id="metrica-falta-receber" class="texto-vermelho">R$ 0,00</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABELA DE ENCOMENDAS DA COLEÇÃO -->
+            <div class="card-conteudo-tabela">
+                <div class="topo-relacao">
+                    <h3><i class="fa-solid fa-users" aria-hidden="true"></i> Encomendas da Coleção Atual</h3>
+                    <div class="botoes-exportar">
+                        <button type="button" class="btn-exp" onclick="window.print()">
+                            <i class="fa-solid fa-print" aria-hidden="true"></i> Imprimir
+                        </button>
+                        <button type="button" class="btn-exp excel" onclick="window.exportarExcel()">
+                            <i class="fa-solid fa-file-excel" aria-hidden="true"></i> Excel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ABAS E CAMPO DE BUSCA -->
+                <div class="barra-filtros-tabela">
+                    <div class="abas-filtro-container">
+                        <button type="button" class="btn-filtro-aba ativo"
+                            onclick="window.filtrarPorAba('todos', this)">Todos</button>
+                        <button type="button" class="btn-filtro-aba"
+                            onclick="window.filtrarPorAba('pendente', this)">Pendentes</button>
+                        <button type="button" class="btn-filtro-aba"
+                            onclick="window.filtrarPorAba('parcial', this)">Parciais</button>
+                        <button type="button" class="btn-filtro-aba"
+                            onclick="window.filtrarPorAba('quitado', this)">Quitados</button>
+                    </div>
+
+                    <div class="campo-busca-tabela">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="text" id="input-busca-tabela" placeholder="Buscar cliente ou peça..."
+                            oninput="window.aplicarFiltrosTabela()">
+                    </div>
+                </div>
+
+                <div class="tabela-responsive">
+                    <table class="tabela-pedidos">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Peças / Descrição</th>
+                                <th class="col-numero">Valor Total</th>
+                                <th class="col-numero">Valor Pago</th>
+                                <th class="col-numero">Falta Pagar</th>
+                                <th class="col-centro">Status</th>
+                                <th class="col-centro">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpo-tabela-pedidos"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ABA 2: PEDIDOS DO CLIENTE -->
+        <section id="visao-pedidos-cliente" style="display: none;" aria-label="Pedidos do cliente">
+            <div class="card-conteudo-tabela">
+                <div class="topo-relacao">
+                    <h3><i class="fa-solid fa-boxes-packing" aria-hidden="true"></i> Pedidos Detalhados por Cliente</h3>
+                    <button type="button" class="btn-nova-col" onclick="window.abrirModalNovoPedidoCliente()">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i> Novo Pedido
+                    </button>
+                </div>
+
+                <div class="barra-filtros-cliente">
+                    <div class="campo-grupo filtro-cliente-select">
+                        <label for="select-filtro-cliente-pedidos" class="sr-only">Filtrar por cliente</label>
+                        <select id="select-filtro-cliente-pedidos" onchange="window.filtrarPedidosPorCliente()">
+                            <option value="">-- Todos os Clientes --</option>
+                        </select>
+                    </div>
+
+                    <div class="campo-busca-tabela">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="text" id="input-busca-pedidos-cliente"
+                            placeholder="Buscar peça, código ou cliente..." oninput="window.filtrarPedidosPorCliente()">
+                    </div>
+                </div>
+
+                <div class="tabela-responsive">
+                    <table class="tabela-pedidos">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Peça / Descrição</th>
+                                <th>Cód. Peça</th>
+                                <th class="col-numero">Valor Unitário</th>
+                                <th class="col-centro">Data Registro</th>
+                                <th class="col-centro">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpo-tabela-pedidos-cliente"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 3: HISTÓRICO -->
+        <section id="visao-historico" style="display: none;" aria-label="Histórico de coleções">
+            <div class="card-conteudo-tabela">
+                <h3><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Coleções Encerradas</h3>
+                <div id="lista-historico-colecoes" class="lista-historico-box"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE CONFIGURAÇÃO DE COLEÇÃO -->
+    <div id="modal-colecao" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true"
+        aria-labelledby="modal-colecao-titulo">
+        <div class="modal-caixa">
+            <div class="modal-header">
+                <h2 id="modal-colecao-titulo"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Configurar
+                    Coleção</h2>
+                <button type="button" class="btn-fechar" aria-label="Fechar modal"
+                    onclick="window.fecharModalColecao()">×</button>
+            </div>
+            <form onsubmit="window.salvarConfigColecao(event)">
+                <div class="campo-grupo">
+                    <label for="input-nome-colecao">Nome da Coleção *</label>
+                    <input type="text" id="input-nome-colecao" placeholder="Ex: Coleção Outono 2026" required>
+                </div>
+                <div class="campo-grupo">
+                    <label for="input-data-limite">Data Limite para Pedidos *</label>
+                    <input type="date" id="input-data-limite" required>
+                </div>
+                <div class="modal-rodape">
+                    <button type="button" class="btn-cancelar" onclick="window.fecharModalColecao()">Cancelar</button>
+                    <button type="submit" class="btn-salvar">Salvar Coleção</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL NOVO PEDIDO DE CLIENTE -->
+    <div id="modal-novo-pedido-cliente" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true"
+        aria-labelledby="titulo-modal-novo-pedido">
+        <div class="modal-caixa">
+            <div class="modal-header">
+                <h2 id="titulo-modal-novo-pedido"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i> Lançar Pedido
+                    de Cliente</h2>
+                <button type="button" class="btn-fechar" aria-label="Fechar modal"
+                    onclick="window.fecharModalNovoPedidoCliente()">×</button>
+            </div>
+            <form onsubmit="window.salvarNovoPedidoCliente(event)">
+                <div class="campo-grupo">
+                    <label for="input-pedido-cliente-id">Selecione o Cliente *</label>
+                    <select id="input-pedido-cliente-id" required>
+                        <option value="">-- Selecione o Cliente --</option>
+                    </select>
+                </div>
+                <div class="campo-grupo">
+                    <label for="selectProdutoEstoque">Puxar Peça do Estoque:</label>
+                    <select id="selectProdutoEstoque" onchange="window.preencherCamposComEstoque(this.value)">
+                        <option value="">-- Selecione um produto cadastrado --</option>
+                    </select>
+                </div>
+                <div class="campo-grupo">
+                    <label for="input-pedido-peca-nome">Descrição / Nome da Peça *</label>
+                    <input type="text" id="input-pedido-peca-nome" placeholder="Ex: Vestido Linho Midi" required>
+                </div>
+                <div class="campo-grupo">
+                    <label for="input-pedido-peca-codigo">Código da Peça *</label>
+                    <input type="text" id="input-pedido-peca-codigo" placeholder="Ex: VST-001" required>
+                </div>
+                <div class="campo-grupo">
+                    <label for="input-pedido-peca-valor">Valor R$ *</label>
+                    <input type="number" step="0.01" min="0" id="input-pedido-peca-valor" placeholder="0.00" required>
+                </div>
+                <div class="modal-rodape">
+                    <button type="button" class="btn-cancelar"
+                        onclick="window.fecharModalNovoPedidoCliente()">Cancelar</button>
+                    <button type="submit" class="btn-salvar">Adicionar Pedido</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE DETALHES DO HISTÓRICO -->
+    <div id="modal-detalhes-historico" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true"
+        aria-labelledby="titulo-modal-historico">
+        <div class="modal-caixa larga">
+            <div class="modal-header">
+                <h2 id="titulo-modal-historico">Detalhes da Coleção Arquivada</h2>
+                <button type="button" class="btn-fechar" aria-label="Fechar detalhes do histórico"
+                    onclick="window.fecharModalDetalhesHistorico()">×</button>
+            </div>
+            <div class="tabela-responsive">
+                <table class="tabela-pedidos">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Peças</th>
+                            <th class="col-numero">Total</th>
+                            <th class="col-numero">Pago</th>
+                            <th class="col-centro">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-historico-detalhes"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO PERSONALIZADO -->
+    <div id="modal-confirmacao" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true"
+        aria-labelledby="confirm-titulo">
+        <div class="modal-caixa modal-alerta">
+            <div class="icone-alerta-wrapper" id="confirm-icone-wrapper">
+                <i class="fa-solid fa-triangle-exclamation" id="confirm-icone" aria-hidden="true"></i>
+            </div>
+            <h3 id="confirm-titulo">Tem certeza?</h3>
+            <p id="confirm-mensagem">Esta ação não poderá ser desfeita.</p>
+            <div class="modal-rodape">
+                <button type="button" class="btn-cancelar" id="btn-confirm-cancelar">Cancelar</button>
+                <button type="button" class="btn-perigo" id="btn-confirm-executar">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTAINER DE TOASTS -->
+    <div id="toast-container" aria-live="polite"></div>
+    <script src="sistema.js"></script>
+    <script src="colecoes.js"></script>
+</body>
+
+</html>

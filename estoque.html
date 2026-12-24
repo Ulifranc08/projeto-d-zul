@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque & Produtos - Gestão D'Azul Edineia</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- BIBLIOTECA PARA LER ARQUIVOS EXCEL (.xlsx / .csv) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="estoque.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <button type="button" class="btn-voltar-header" onclick="window.location.href='index.html'"
+            title="Voltar ao Painel" aria-label="Voltar ao Painel">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </button>
+        <h1>ESTOQUE & PRODUTOS</h1>
+    </header>
+
+    <main class="main-container">
+
+        <!-- 1. CARDS DE RESUMO DO ESTOQUE (KPIs) -->
+        <section class="grid-kpis" aria-label="Resumo do estoque">
+            <div class="card-kpi">
+                <div class="kpi-icone-box">
+                    <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-detalhes">
+                    <span class="kpi-titulo">Total de Produtos</span>
+                    <strong class="kpi-valor" id="kpi-total-produtos">0 produtos</strong>
+                </div>
+            </div>
+
+            <div class="card-kpi">
+                <div class="kpi-icone-box">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-detalhes">
+                    <span class="kpi-titulo">Peças em Estoque</span>
+                    <strong class="kpi-valor" id="kpi-total-pecas">0 peças</strong>
+                </div>
+            </div>
+
+            <div class="card-kpi">
+                <div class="kpi-icone-box">
+                    <i class="fa-solid fa-sack-dollar" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-detalhes">
+                    <span class="kpi-titulo">Valor em Estoque</span>
+                    <strong class="kpi-valor" id="kpi-valor-estoque">R$ 0,00</strong>
+                </div>
+            </div>
+
+            <div class="card-kpi">
+                <div class="kpi-icone-box alerta">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-detalhes">
+                    <span class="kpi-titulo">Estoque Baixo</span>
+                    <strong class="kpi-valor" id="kpi-estoque-baixo">0 itens</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. BARRA DE AÇÕES, FILTROS E PESQUISA -->
+        <section class="card-secao-estoque" aria-label="Gerenciamento de produtos">
+            <div class="topo-tabela-acoes">
+                <div class="abas-filtro-container">
+                    <button type="button" class="btn-filtro-aba ativo"
+                        onclick="window.filtrarStatus('todos', this)">Todos</button>
+                    <button type="button" class="btn-filtro-aba" onclick="window.filtrarStatus('disponivel', this)">Em
+                        Estoque</button>
+                    <button type="button" class="btn-filtro-aba" onclick="window.filtrarStatus('baixo', this)">Estoque
+                        Baixo</button>
+                    <button type="button" class="btn-filtro-aba"
+                        onclick="window.filtrarStatus('esgotado', this)">Esgotados</button>
+                </div>
+
+                <div class="grupo-busca-acoes">
+                    <select id="select-filtro-categoria" class="select-filtro" aria-label="Filtrar por categoria"
+                        onchange="window.aplicarFiltrosEstoque()">
+                        <option value="todas">Todas Categorias</option>
+                        <option value="Saia">Saia</option>
+                        <option value="Vestido">Vestido</option>
+                        <option value="Calça">Calça</option>
+                        <option value="Blusa">Blusa</option>
+                        <option value="Conjunto">Conjunto</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+
+                    <div class="input-busca-wrapper">
+                        <i class="fa-solid fa-magnifying-glass icone-busca" aria-hidden="true"></i>
+                        <input type="text" id="input-busca-estoque" placeholder="Buscar por código ou nome..."
+                            oninput="window.aplicarFiltrosEstoque()">
+                    </div>
+
+                    <!-- BOTÃO IMPORTAR TABELA -->
+                    <button type="button" class="btn-secundario-acao destaque" onclick="window.abrirModalImportar()"
+                        title="Importar Tabela Excel/CSV">
+                        <i class="fa-solid fa-file-import" aria-hidden="true"></i> Importar
+                    </button>
+
+                    <!-- BOTÃO EXPORTAR CSV -->
+                    <button type="button" class="btn-secundario-acao" onclick="window.exportarRelatorioCSV()"
+                        title="Exportar CSV">
+                        <i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exportar
+                    </button>
+
+                    <!-- BOTÃO PARA LIMPAR DADOS DA PLANILHA -->
+                    <button type="button" class="btn-limpar-estoque" onclick="window.confirmarLimparEstoque()">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Limpar Todo o Estoque
+                    </button>
+
+                    <button type="button" class="btn-novo-produto" onclick="window.abrirModalProduto()">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i> Novo Produto
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. TABELA DE PRODUTOS E GRADE DE TAMANHOS -->
+            <div class="tabela-container">
+                <table class="tabela-estoque">
+                    <thead>
+                        <tr>
+                            <th>CÓDIGO / REF</th>
+                            <th>PRODUTO</th>
+                            <th>CATEGORIA</th>
+                            <th>GRADE / TAMANHOS</th>
+                            <th>PREÇO VENDA</th>
+                            <th>TOTAL PEÇAS</th>
+                            <th>STATUS</th>
+                            <th class="col-centro">AÇÕES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-estoque">
+                        <!-- Conteúdo gerado via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: CADASTRAR / EDITAR PRODUTO -->
+    <div id="modal-produto" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true"
+        aria-labelledby="modal-produto-titulo">
+        <div class="modal-caixa">
+            <div class="modal-cabecalho">
+                <h3 id="modal-produto-titulo"><i class="fa-solid fa-box" aria-hidden="true"></i> Novo Produto</h3>
+                <button type="button" class="btn-fechar-modal" aria-label="Fechar modal"
+                    onclick="window.fecharModalProduto()">×</button>
+            </div>
+            <form onsubmit="window.salvarProduto(event)">
+                <input type="hidden" id="prod-id">
+
+                <div class="form-grid">
+                    <div class="form-grupo">
+                        <label for="prod-codigo">Código / Referência</label>
+                        <input type="text" id="prod-codigo" required placeholder="Ex: 7895">
+                    </div>
+                    <div class="form-grupo">
+                        <label for="prod-categoria">Categoria</label>
+                        <select id="prod-categoria" required>
+                            <option value="Saia">Saia</option>
+                            <option value="Vestido">Vestido</option>
+                            <option value="Calça">Calça</option>
+                            <option value="Blusa">Blusa</option>
+                            <option value="Conjunto">Conjunto</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="prod-nome">Nome do Produto</label>
+                    <input type="text" id="prod-nome" required placeholder="Ex: Saia Jeans Midi Evasê">
+                </div>
+
+                <div class="form-grupo">
+                    <label for="prod-venda">Preço Venda (R$)</label>
+                    <input type="number" step="0.01" min="0" id="prod-venda" required placeholder="0,00">
+                </div>
+
+                <!-- GRADE DE TAMANHOS DINÂMICA -->
+                <div class="form-grupo grade-secao-espaco">
+                    <div class="grade-header-dinamica">
+                        <div>
+                            <label class="label-grade-destaque">Grade de Tamanhos</label>
+                            <span class="sub-label">Adicione apenas os tamanhos que este produto possui</span>
+                        </div>
+                        <button type="button" class="btn-add-tamanho" onclick="window.adicionarLinhaTamanho()">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> Adicionar Tamanho
+                        </button>
+                    </div>
+
+                    <!-- LISTA DINÂMICA DE LINHAS (TAMANHO + QTD) -->
+                    <div id="lista-tamanhos-dinamicos" class="container-tamanhos-dinamicos">
+                        <!-- Gerado via JavaScript -->
+                    </div>
+                </div>
+
+                <div class="modal-rodape">
+                    <button type="button" class="btn-cancelar" onclick="window.fecharModalProduto()">Cancelar</button>
+                    <button type="submit" class="btn-confirmar">Salvar Produto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: AJUSTE RÁPIDO DE ESTOQUE (+ / -) -->
+    <div id="modal-ajuste-rapido" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true"
+        aria-labelledby="titulo-modal-ajuste">
+        <div class="modal-caixa modal-ajuste-caixa">
+            <div class="modal-cabecalho">
+                <h3 id="titulo-modal-ajuste"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Ajuste Rápido
+                    de Estoque</h3>
+                <button type="button" class="btn-fechar-modal" aria-label="Fechar ajuste rápido"
+                    onclick="window.fecharModalAjuste()">×</button>
+            </div>
+            <div class="corpo-ajuste-rapido">
+                <p id="ajuste-nome-produto" class="ajuste-nome-destaque"></p>
+                <p id="ajuste-codigo-produto" class="ajuste-codigo-suave"></p>
+
+                <div class="form-grupo">
+                    <label for="ajuste-tamanho-select">Tamanho a ajustar</label>
+                    <select id="ajuste-tamanho-select" class="select-filtro select-full">
+                        <option value="t36">Tamanho 36</option>
+                        <option value="t38">Tamanho 38</option>
+                        <option value="t40">Tamanho 40</option>
+                        <option value="t42">Tamanho 42</option>
+                        <option value="t44">Tamanho 44</option>
+                    </select>
+                </div>
+
+                <div class="form-grid ajuste-grid-espaco">
+                    <div class="form-grupo">
+                        <label for="ajuste-tipo-operacao">Tipo de Operação</label>
+                        <select id="ajuste-tipo-operacao" class="select-filtro select-full">
+                            <option value="adicionar">➕ Entrada (+)</option>
+                            <option value="remover">➖ Saída (-)</option>
+                        </select>
+                    </div>
+                    <div class="form-grupo">
+                        <label for="ajuste-quantidade">Quantidade</label>
+                        <input type="number" id="ajuste-quantidade" min="1" value="1" class="input-ajuste-qtd">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-rodape">
+                <button type="button" class="btn-cancelar" onclick="window.fecharModalAjuste()">Cancelar</button>
+                <button type="button" class="btn-confirmar" onclick="window.confirmarAjusteRapido()">Confirmar
+                    Ajuste</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: IMPORTAÇÃO DE PLANILHA -->
+    <div id="modal-importar" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true"
+        aria-labelledby="titulo-modal-importar">
+        <div class="modal-caixa">
+            <div class="modal-cabecalho">
+                <h3 id="titulo-modal-importar"><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Importar
+                    Produtos e Preços</h3>
+                <button type="button" class="btn-fechar-modal" aria-label="Fechar importação"
+                    onclick="window.fecharModalImportar()">×</button>
+            </div>
+
+            <p class="descricao-importar">
+                Selecione uma planilha (<strong>Excel .xlsx / .xls</strong> ou <strong>.csv</strong>) contendo os seus
+                produtos, preços e estoques.
+            </p>
+
+            <div class="box-modelo-importacao">
+                <p><strong>Colunas recomendadas no cabeçalho:</strong></p>
+                <div class="code-preview-colunas">
+                    <code>Codigo | Produto | Categoria | PrecoVenda | 36 | 38 | 40 | 42 | 44</code>
+                </div>
+
+                <button type="button" class="btn-modelo-planilha" onclick="window.baixarModeloPlanilha()">
+                    <i class="fa-solid fa-download" aria-hidden="true"></i> Baixar Planilha Exemplo
+                </button>
+            </div>
+
+            <!-- Área Customizada de Seleção de Arquivo -->
+            <div class="area-upload-arquivo">
+                <label for="arquivo-importacao" class="label-upload-customizado">
+                    <i class="fa-solid fa-cloud-arrow-up icon-upload" aria-hidden="true"></i>
+                    <span id="texto-nome-arquivo">Clique aqui para escolher a planilha (.xlsx ou .csv)</span>
+                </label>
+                <input type="file" id="arquivo-importacao" accept=".xlsx, .xls, .csv"
+                    onchange="window.atualizarNomeArquivoSelecionado(this)">
+            </div>
+
+            <div class="modal-rodape">
+                <button type="button" class="btn-cancelar" onclick="window.fecharModalImportar()">Cancelar</button>
+                <button type="button" class="btn-processar-importacao" onclick="window.processarArquivoImportacao()">
+                    <i class="fa-solid fa-file-import" aria-hidden="true"></i> Processar Importação
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO PERSONALIZADO -->
+    <div id="modal-confirmacao" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true"
+        aria-labelledby="modal-confirmacao-titulo">
+        <div class="modal-caixa modal-confirmacao-caixa">
+            <div class="icon-alerta-confirmacao">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            </div>
+            <h3 id="modal-confirmacao-titulo">Confirmar Ação</h3>
+            <p id="modal-confirmacao-mensagem">Tem certeza que deseja realizar esta operação?</p>
+            <div class="modal-rodape modal-rodape-confirmacao">
+                <button type="button" class="btn-cancelar" onclick="window.fecharModalConfirmacao()">Cancelar</button>
+                <button type="button" class="btn-confirmar-perigo" id="btn-executar-confirmacao">Confirmar
+                    Exclusão</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE ALERTA / MENSAGENS PERSONALIZADAS -->
+    <div id="modal-alerta" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true"
+        aria-labelledby="modal-alerta-titulo">
+        <div class="modal-caixa modal-alerta-caixa">
+            <div id="icon-alerta-container" class="icon-alerta-sucesso">
+                <i id="icon-alerta" class="fa-solid fa-circle-check" aria-hidden="true"></i>
+            </div>
+            <h3 id="modal-alerta-titulo">Aviso</h3>
+            <p id="modal-alerta-mensagem">Mensagem do sistema.</p>
+            <div class="modal-rodape modal-rodape-alerta">
+                <button type="button" class="btn-confirmar-alerta" onclick="window.fecharModalAlerta()">OK</button>
+            </div>
+        </div>
+    </div>
+    <script src="sistema.js"></script>
+    <script src="estoque.js"></script>
+</body>
+
+</html>

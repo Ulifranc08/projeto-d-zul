@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financeiro - Gestão D'Azul Edineia</title>
+    <link rel="stylesheet" href="financeiro.css">
+</head>
+
+<body>
+
+    <a href="index.html" class="btn-voltar" title="Voltar ao início" aria-label="Voltar ao início">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+    </a>
+
+    <header class="topo-marca">
+        <h1>GESTÃO D'AZUL EDINEIA</h1>
+        <p>Controle Financeiro, Cobranças e Encomendas por Cliente</p>
+    </header>
+
+    <main class="dashboard-container">
+
+        <!-- Pesquisa e Filtros -->
+        <section class="painel-pesquisa" aria-label="Busca e filtros financeiros">
+            <div class="caixa-busca">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                        d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                </svg>
+                <label for="campo-busca" class="sr-only">Buscar cliente, telefone ou lançamento</label>
+                <input type="text" id="campo-busca" placeholder="Buscar cliente, telefone ou lançamento..."
+                    oninput="window.filtrarDados()">
+            </div>
+            <div class="filtros-status">
+                <button type="button" class="btn-filtro ativo"
+                    onclick="window.definirFiltro('todos', this)">Todos</button>
+                <button type="button" class="btn-filtro" onclick="window.definirFiltro('devedores', this)">Com Saldo
+                    Devedor</button>
+                <button type="button" class="btn-filtro"
+                    onclick="window.definirFiltro('quitados', this)">Quitados</button>
+            </div>
+        </section>
+
+        <!-- Cards Indicadores KPIs -->
+        <section class="grid-kpis" aria-label="Indicadores financeiros">
+            <div class="card-kpi">
+                <div class="kpi-icone">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            d="M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.66 0 3 1.34 3 3H9c0-1.66 1.34-3 3-3zm7 17H5V8h2v2c0 .55.45 1 1 1s1-.45 1-1V8h6v2c0 .55.45 1 1 1s1-.45 1-1V8h2v12z" />
+                    </svg>
+                </div>
+                <div class="kpi-info">
+                    <span>Total Vendido</span>
+                    <h2 id="kpi-total-vendido">R$ 0,00</h2>
+                </div>
+            </div>
+            <div class="card-kpi">
+                <div class="kpi-icone">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1H6.32c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
+                    </svg>
+                </div>
+                <div class="kpi-info">
+                    <span>Total Recebido</span>
+                    <h2 id="kpi-total-recebido" class="valor-sucesso">R$ 0,00</h2>
+                </div>
+            </div>
+            <div class="card-kpi">
+                <div class="kpi-icone">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+                    </svg>
+                </div>
+                <div class="kpi-info">
+                    <span>Saldo Pendente</span>
+                    <h2 id="kpi-saldo-pendente" class="valor-alerta">R$ 0,00</h2>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabela Principal de Clientes -->
+        <section class="card-secao" aria-label="Situação financeira dos clientes">
+            <div class="secao-cabecalho">
+                <h3>Situação Financeira dos Clientes</h3>
+            </div>
+            <div class="tabela-wrapper">
+                <table class="tabela-estilizada">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Contato</th>
+                            <th class="col-numero">Total Pedidos</th>
+                            <th class="col-numero">Total Pago</th>
+                            <th class="col-numero">Saldo Devedor</th>
+                            <th class="col-centro">Status</th>
+                            <th class="col-centro">Ações Rápidas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-clientes">
+                        <!-- Renderizado via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Histórico Geral de Recebimentos -->
+        <section class="card-secao" aria-label="Histórico de recebimentos">
+            <div class="secao-cabecalho">
+                <h3>Histórico Recente de Recebimentos e Abatimentos</h3>
+                <button type="button" class="btn btn-marca btn-sm" onclick="window.abrirModal('modal-pagamento')">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+                    </svg> Lançar Pagamento
+                </button>
+            </div>
+            <div class="tabela-wrapper">
+                <table class="tabela-estilizada">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Cliente</th>
+                            <th>Forma / Obs</th>
+                            <th class="col-numero">Valor Pago</th>
+                            <th class="col-centro">Excluir</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-historico">
+                        <!-- Renderizado via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: Registrar Pagamento -->
+    <div class="modal-overlay" id="modal-pagamento" role="dialog" aria-modal="true"
+        aria-labelledby="titulo-modal-pagamento">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="titulo-modal-pagamento">Registrar Pagamento / Recebimento</h3>
+                <button type="button" class="btn btn-outline btn-sm" aria-label="Fechar modal de pagamento"
+                    onclick="window.fecharModal('modal-pagamento')">×</button>
+            </div>
+            <form onsubmit="window.salvarPagamento(event)">
+                <div class="campo-grupo">
+                    <label for="pag-cliente">Cliente</label>
+                    <select id="pag-cliente" required></select>
+                </div>
+                <div class="linha-dupla">
+                    <div class="campo-grupo">
+                        <label for="pag-valor">Valor Recebido (R$)</label>
+                        <input type="number" id="pag-valor" step="0.01" min="0.01" placeholder="0,00" required>
+                    </div>
+                    <div class="campo-grupo">
+                        <label for="pag-forma">Forma de Pagamento</label>
+                        <select id="pag-forma">
+                            <option value="PIX">PIX</option>
+                            <option value="Dinheiro">Dinheiro</option>
+                            <option value="Cartão de Crédito">Cartão de Crédito</option>
+                            <option value="Cartão de Débito">Cartão de Débito</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="campo-grupo">
+                    <label for="pag-obs">Observação / Parcela</label>
+                    <input type="text" id="pag-obs" placeholder="Ex: Entrada, Parcela 1, Abatimento">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline"
+                        onclick="window.fecharModal('modal-pagamento')">Cancelar</button>
+                    <button type="submit" class="btn btn-marca">Confirmar Recebimento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Extrato do Cliente -->
+    <div class="modal-overlay" id="modal-extrato" role="dialog" aria-modal="true" aria-labelledby="extrato-titulo-nome">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="extrato-titulo-nome">Extrato do Cliente</h3>
+                <button type="button" class="btn btn-outline btn-sm" aria-label="Fechar extrato do cliente"
+                    onclick="window.fecharModal('modal-extrato')">×</button>
+            </div>
+            <div id="extrato-conteudo" class="extrato-scroll"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline"
+                    onclick="window.fecharModal('modal-extrato')">Fechar</button>
+            </div>
+        </div>
+    </div>
+    <script src="sistema.js"></script>
+    <script src="financeiro.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel - Gestão D'Azul Edineia</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="manifest" href="manifest.json">
+    <script src="sistema.js"></script>
+    <meta name="theme-color" content="#21432e">
+</head>
+
+<body>
+
+    <header class="header">
+        <h1>GESTÃO D'AZUL EDINEIA</h1>
+    </header>
+
+    <main class="main-container">
+
+        <!-- RESUMO DO DIA E COLEÇÕES -->
+        <section class="grid-kpis" aria-label="Indicadores da coleção ativa">
+            <button type="button" class="card-kpi clicavel" onclick="abrirResumoColecaoAtiva()">
+                <div class="kpi-icone-box">
+                    <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-detalhes">
+                    <span class="kpi-titulo">Coleção Ativa</span>
+                    <strong class="kpi-valor" id="metric-nome-colecao">Carregando...</strong>
+                </div>
+            </button>
+
+            <button type="button" class="card-kpi clicavel" onclick="irParaPedidosColecao()">
+                <div class="kpi-icone-box">
+                    <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-detalhes">
+                    <span class="kpi-titulo">Pedidos na Coleção</span>
+                    <strong class="kpi-valor" id="metric-qtd-pedidos">0 pedidos</strong>
+                </div>
+            </button>
+
+            <button type="button" class="card-kpi clicavel" onclick="irParaPedidosColecao()">
+                <div class="kpi-icone-box">
+                    <i class="fa-solid fa-sack-dollar" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-detalhes">
+                    <span class="kpi-titulo">Total Encomendado</span>
+                    <strong class="kpi-valor" id="metric-total-encomendado">R$ 0,00</strong>
+                </div>
+            </button>
+        </section>
+
+        <!-- MODAL POPUP: RESUMO DA COLEÇÃO ATIVA -->
+        <div id="modal-resumo-colecao" class="modal-overlay" role="dialog" aria-modal="true"
+            aria-labelledby="titulo-modal-resumo" onclick="fecharModalResumo(event)">
+            <div class="modal-conteudo">
+                <div class="modal-header">
+                    <h3 id="titulo-modal-resumo">
+                        <i class="fa-solid fa-box-open" aria-hidden="true"></i> Resumo da Coleção
+                    </h3>
+                    <button type="button" class="btn-fechar-modal" aria-label="Fechar modal"
+                        onclick="fecharModalResumo()">×</button>
+                </div>
+                <div class="modal-body" id="modal-colecao-corpo">
+                    <!-- Conteúdo dinâmico via JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- GRADE DE MÓDULOS PRINCIPAIS (2x2) -->
+        <nav class="grade-modulos-grid" aria-label="Módulos principais">
+            <a href="clientes.html" class="card-modulo">
+                <div class="icone-modulo">
+                    <i class="fa-solid fa-users" aria-hidden="true"></i>
+                </div>
+                <h3>Clientes</h3>
+            </a>
+
+            <a href="colecoes.html" class="card-modulo">
+                <div class="icone-modulo">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                </div>
+                <h3>Coleções & Pedidos</h3>
+            </a>
+
+            <a href="estoque.html" class="card-modulo">
+                <div class="icone-modulo">
+                    <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+                </div>
+                <h3>Estoque & Produtos</h3>
+            </a>
+
+            <a href="financeiro.html" class="card-modulo">
+                <div class="icone-modulo">
+                    <i class="fa-solid fa-wallet" aria-hidden="true"></i>
+                </div>
+                <h3>Financeiro & Resultados</h3>
+            </a>
+        </nav>
+
+        <!-- BARRA DE BACKUP E SEGURANÇA -->
+        <section class="barra-backup" aria-label="Backup e restauração de dados">
+            <span class="backup-info" id="info-ultimo-backup">Último backup: nunca realizado</span>
+            <div class="backup-acoes">
+                <button type="button" class="btn-backup" onclick="exportarBackup()">
+                    <i class="fa-solid fa-download" aria-hidden="true"></i> Fazer Backup
+                </button>
+                <label class="btn-backup secundario">
+                    <i class="fa-solid fa-upload" aria-hidden="true"></i> Restaurar
+                    <input type="file" accept=".json" onchange="importarBackup(event)" hidden>
+                </label>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="index.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .catch((err) => console.error('Erro ao registrar sw.js:', err));
+            });
+        }
+    </script>
+</body>
+
+</html>
